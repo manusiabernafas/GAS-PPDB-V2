@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - PPDB 2025</title>
+  
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- DataTables -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    :root {
+      --primary: #1a1a2e;
+      --secondary: #16213e;
+      --accent: #8b5cf6;
+      --accent-light: #a78bfa;
+      --accent-dark: #7c3aed;
+      --bg-primary: #0f172a;
+      --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.1);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    
+    body {
+      background: #f8f9fd;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(167, 139, 250, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.06) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(167, 139, 250, 0.06) 0px, transparent 50%);
+      color: #1a202c;
+      min-height: 100vh;
+      display: flex;
+    }
+    
+    /* Sidebar with Gradient */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+      z-index: 1000;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .sidebar.mobile-hidden {
+      transform: translateX(-100%);
+    }
+    
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(139, 92, 246, 0.1);
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    
+    .logo i {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    }
+    
+    .user-info {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(139, 92, 246, 0.05);
+      text-align: center;
+    }
+    
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+      margin: 0 auto; /* Tambahkan ini untuk rata tengah */
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    
+    .user-role {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    
+    .sidebar-nav {
+      padding: 16px;
+    }
+    
+    .nav-item {
+      margin-bottom: 4px;
+    }
+    
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    
+    .nav-link:hover {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--text-primary);
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+    
+    .nav-link.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      color: white;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    }
+    
+    .nav-link i {
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar.collapsed {
+      width: 88px;
+    }
+    
+    .sidebar.collapsed .logo span,
+    .sidebar.collapsed .user-name,
+    .sidebar.collapsed .user-role,
+    .sidebar.collapsed .nav-link span {
+      display: none;
+    }
+    
+    .sidebar.collapsed .logo {
+      justify-content: center;
+    }
+    
+    .sidebar.collapsed .user-info {
+      padding: 20px 12px;
+    }
+    
+    .sidebar.collapsed .nav-link {
+      justify-content: center;
+    }
+    
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      transition: margin-left 0.3s ease;
+    }
+    
+    .main-content.expanded {
+      margin-left: 0;
+    }
+
+    .main-content.collapsed {
+      margin-left: 88px;
+    }
+    
+    /* Glassmorphism Header */
+    .header {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.08);
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .menu-toggle {
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      font-size: 20px;
+      color: #334155;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      display: block;
+      backdrop-filter: blur(10px);
+    }
+    
+    .menu-toggle:hover {
+      background: rgba(139, 92, 246, 0.3);
+      transform: scale(1.05);
+    }
+    
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a202c;
+      text-shadow: none;
+    }
+    
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      color: white;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+    }
+    
+    .btn-ghost {
+      background: rgba(139, 92, 246, 0.1);
+      color: #1a202c;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn-ghost:hover {
+      background: rgba(139, 92, 246, 0.2);
+      transform: translateY(-2px);
+    }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    
+    /* Content */
+    .content {
+      padding: 32px;
+    }
+    
+    /* Glassmorphism Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .stat-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 40px rgba(139, 92, 246, 0.2);
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+    
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    
+    .stat-label {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .stat-icon.purple {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(167, 139, 250, 0.2));
+      color: var(--accent-light);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+    
+    .stat-icon.green {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.2));
+      color: #34d399;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .stat-icon.orange {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(245, 158, 11, 0.2));
+      color: #fbbf24;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    
+    .stat-icon.red {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.2));
+      color: #f87171;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 4px;
+      text-shadow: none;
+    }
+    
+    .stat-change {
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    /* Glassmorphism Card */
+    .card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      overflow: hidden;
+    }
+    
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(139, 92, 246, 0.05);
+    }
+    
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a202c;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .card-body {
+      padding: 24px;
+    }
+    
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    
+    thead th {
+      background: rgba(139, 92, 246, 0.08);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid rgba(139, 92, 246, 0.15);
+    }
+    
+    tbody td {
+      padding: 16px;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.08);
+      font-size: 14px;
+      color: #1a202c;
+    }
+    
+    tbody tr {
+      transition: all 0.2s ease;
+    }
+    
+    tbody tr:hover {
+      background: rgba(139, 92, 246, 0.05);
+    }
+    
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+    }
+    
+    .badge-success {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge-info {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    .stat-icon.blue {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.2));
+      color: #60a5fa;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    /* Button Group */
+    .btn-group {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      background: rgba(255, 255, 255, 0.8);
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn-icon:hover {
+      background: rgba(139, 92, 246, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: scale(1.1);
+    }
+    
+    .btn-icon.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+    }
+    
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #64748b;
+    }
+    
+    .loading i {
+      font-size: 24px;
+      margin-bottom: 12px;
+      animation: spin 1s linear infinite;
+      color: var(--accent-light);
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    /* DataTables Custom Styles */
+    .dataTables_wrapper {
+      padding: 0;
+      color: #1a202c;
+    }
+    
+    .dataTables_filter {
+      margin-bottom: 16px;
+    }
+    
+    .dataTables_filter input {
+      padding: 8px 16px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: 10px;
+      margin-left: 8px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.8);
+      color: #1a202c;
+      backdrop-filter: blur(10px);
+    }
+    
+    .dataTables_filter input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .dataTables_length select {
+      padding: 8px 16px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: 10px;
+      margin: 0 8px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.8);
+      color: #1a202c;
+      backdrop-filter: blur(10px);
+    }
+    
+    .dataTables_info {
+      padding-top: 16px;
+      color: #64748b;
+      font-size: 14px;
+    }
+    
+    .dataTables_paginate {
+      padding-top: 16px;
+    }
+    
+    .paginate_button {
+      padding: 6px 12px !important;
+      margin: 0 2px !important;
+      border-radius: 8px !important;
+      border: 1px solid rgba(139, 92, 246, 0.2) !important;
+      background: rgba(255, 255, 255, 0.8) !important;
+      color: #1a202c !important;
+      backdrop-filter: blur(10px) !important;
+    }
+    
+    .paginate_button:hover {
+      background: rgba(139, 92, 246, 0.1) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+    
+    .paginate_button.current {
+      background: linear-gradient(135deg, var(--accent), var(--accent-light)) !important;
+      border-color: var(--accent) !important;
+      color: white !important;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4) !important;
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.5);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.7);
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .sidebar.mobile-visible {
+        transform: translateX(0);
+      }
+      
+      .main-content {
+        margin-left: 0;
+      }
+      
+      /* The menu-toggle is now always visible */
+    }
+    
+    @media (max-width: 768px) {
+      .main-content {
+        overflow-x: hidden;
+      }
+      
+      .header {
+        padding: 16px;
+      }
+      
+      .content {
+        padding: 20px;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      
+      .stat-card { /* Added this block */
+        min-width: 0;
+      }
+      
+      .page-title {
+        font-size: 20px;
+      }
+      
+      .card-body {
+        padding: 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr !important; /* Single column on small screens */
+      }
+    }
+    
+    /* Overlay untuk mobile */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      z-index: 999;
+    }
+    
+    .overlay.active {
+      display: block;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .form-grid .form-group {
+      margin-bottom: 0 !important; /* Remove bottom margin from individual form groups */
+    }
+
+    #configForm .btn-primary {
+      margin-top: 20px; /* Add space above the button */
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const scriptUrl = '<?!= scriptUrl ?>';
+    let userSessionId = null; // Variabel global untuk menyimpan ID Sesi
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+    
+    // Ambil sessionId dari URL dan simpan di variabel global
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const sessionId = urlParams.get('sessionId');
+      if (sessionId) {
+        userSessionId = sessionId;
+        // Hapus sessionId dari URL untuk kebersihan
+        const newUrl = window.location.pathname + window.location.hash;
+        history.replaceState(null, '', newUrl);
+      }
+
+      const hash = window.location.hash;
+      const cardId = hash ? hash.substring(1) : 'dashboard';
+      showCard(cardId);
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${cardId}`) {
+          link.classList.add('active');
+        }
+      });
+      
+      const pageTitle = document.getElementById('page-title');
+      if (cardId === 'dashboard') {
+        pageTitle.textContent = 'Dashboard';
+      } else if (cardId === 'data') {
+        pageTitle.textContent = 'Data Pendaftar';
+      } else if (cardId === 'konfigurasi') {
+        pageTitle.textContent = 'Konfigurasi';
+      }
+    });
+  </script>
+  <!-- Overlay -->
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+  
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <img src="<?= konfigurasi.logoUrl ?>" alt="Logo" id="sidebarLogo" style="height: 35px; width: 35px; border-radius: 10px; object-fit: cover;">
+        <span id="sidebarTitle"><?= konfigurasi.judulSidebar ?></span>
+      </div>
+    </div>
+    
+    <div class="user-info">
+      <div class="user-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="user-name">Administrator</div>
+      <div class="user-role">Admin Dashboard</div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="nav-item">
+        <a href="#dashboard" class="nav-link active">
+          <i class="fas fa-chart-line"></i>
+          <span>Dashboard</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="#data" class="nav-link">
+          <i class="fas fa-users"></i>
+          <span>Data Pendaftar</span>
+        </a>
+      </div>
+      <div class="nav-item">
+        <a href="#konfigurasi" class="nav-link">
+          <i class="fas fa-cog"></i>
+          <span>Konfigurasi</span>
+        </a>
+      </div>
+
+      <div class="nav-item">
+        <a href="#" class="nav-link" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+  </aside>
+  
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="refreshData()">
+          <i class="fas fa-sync-alt"></i>
+          Refresh
+        </button>
+      </div>
+    </header>
+    
+    <!-- Content -->
+    <div class="content">
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <div>
+              <div class="stat-label">Total Pendaftar</div>
+              <div class="stat-value" id="totalPendaftar">0</div>
+            </div>
+            <div class="stat-icon purple">
+              <i class="fas fa-users"></i>
+            </div>
+          </div>
+          <div class="stat-change">
+            <i class="fas fa-arrow-up"></i>
+            Seluruh pendaftar
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-header">
+            <div>
+              <div class="stat-label">Diterima</div>
+              <div class="stat-value" id="totalDiterima">0</div>
+            </div>
+            <div class="stat-icon green">
+              <i class="fas fa-check-circle"></i>
+            </div>
+          </div>
+          <div class="stat-change">
+            <i class="fas fa-arrow-up"></i>
+            Siswa diterima
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-header">
+            <div>
+              <div class="stat-label">Pending</div>
+              <div class="stat-value" id="totalPending">0</div>
+            </div>
+            <div class="stat-icon orange">
+              <i class="fas fa-clock"></i>
+            </div>
+          </div>
+          <div class="stat-change">
+            <i class="fas fa-minus"></i>
+            Menunggu verifikasi
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-header">
+            <div>
+              <div class="stat-label">Tidak Diterima</div>
+              <div class="stat-value" id="totalTidakDiterima">0</div>
+            </div>
+            <div class="stat-icon red">
+              <i class="fas fa-times-circle"></i>
+            </div>
+          </div>
+          <div class="stat-change">
+            <i class="fas fa-arrow-down"></i>
+            Siswa ditolak
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <div>
+              <div class="stat-label">Perbaikan</div>
+              <div class="stat-value" id="totalPerbaikan">0</div>
+            </div>
+            <div class="stat-icon blue">
+              <i class="fas fa-wrench"></i>
+            </div>
+          </div>
+          <div class="stat-change">
+            <i class="fas fa-arrow-right"></i>
+            Perlu perbaikan
+          </div>
+        </div>
+      </div>
+      
+      <!-- Data Table -->
+      <div class="card" id="dataTable">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-table"></i>
+            Data Pendaftar
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="table-container">
+            <table id="tablePendaftar">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Nama</th>
+                  <th>NISN</th>
+                  <th>Asal Sekolah</th>
+                  <th>No HP</th>
+                  <th>Status</th>
+                  <th>Tanggal</th>
+                  <th>Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bodyTable">
+                <tr>
+                  <td colspan="10" class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <div>Memuat data...</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Konfigurasi Card -->
+      <div class="card" id="konfigurasiCard" style="display: none;">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-cog"></i>
+            Pengaturan Aplikasi
+          </h2>
+        </div>
+        <div class="card-body">
+          <form id="configForm">
+            <div class="form-grid">
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="logoUrl" style="display: block; font-weight: 500; margin-bottom: .5rem;">URL Logo (atau upload baru)</label>
+                <input type="text" id="logoUrl" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+                <input type="file" id="logoUpload" class="form-control" style="margin-top: 8px;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="judulSidebar" style="display: block; font-weight: 500; margin-bottom: .5rem;">Judul Sidebar</label>
+                <input type="text" id="judulSidebar" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="appName" style="display: block; font-weight: 500; margin-bottom: .5rem;">Nama Aplikasi</label>
+                <input type="text" id="appName" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="teksHero" style="display: block; font-weight: 500; margin-bottom: .5rem;">Teks Hero Landing Page</label>
+                <input type="text" id="teksHero" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="heroBaris1" style="display: block; font-weight: 500; margin-bottom: .5rem;">Hero Teks Baris 1</label>
+                <input type="text" id="heroBaris1" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="heroBaris2" style="display: block; font-weight: 500; margin-bottom: .5rem;">Hero Teks Baris 2 (Span)</label>
+                <input type="text" id="heroBaris2" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="heroSubteks" style="display: block; font-weight: 500; margin-bottom: .5rem;">Hero Subteks</label>
+                <textarea id="heroSubteks" class="form-control" rows="3" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;"></textarea>
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="heroLogoUrl" style="display: block; font-weight: 500; margin-bottom: .5rem;">Hero Logo URL (atau upload baru)</label>
+                <input type="text" id="heroLogoUrl" class="form-control" placeholder="e.g., https://example.com/logo.png" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+                <input type="file" id="heroLogoUpload" class="form-control" style="margin-top: 8px;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="footerJudul" style="display: block; font-weight: 500; margin-bottom: .5rem;">Footer Judul</label>
+                <input type="text" id="footerJudul" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="footerHakCipta" style="display: block; font-weight: 500; margin-bottom: .5rem;">Footer Hak Cipta</label>
+                <input type="text" id="footerHakCipta" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="footerEmail" style="display: block; font-weight: 500; margin-bottom: .5rem;">Footer Email</label>
+                <input type="text" id="footerEmail" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="footerTelepon" style="display: block; font-weight: 500; margin-bottom: .5rem;">Footer Telepon</label>
+                <input type="text" id="footerTelepon" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="pendaftaranStatus" style="display: block; font-weight: 500; margin-bottom: .5rem;">Status Pendaftaran</label>
+                <select id="pendaftaranStatus" class="form-control" style="width: 100%; padding: .75rem; border: 1px solid #e2e8f0; border-radius: .5rem;">
+                  <option value="dibuka">Dibuka</option>
+                  <option value="ditutup">Ditutup</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="simpanKonfigurasiAplikasi()">
+              <i class="fas fa-save"></i>
+              Simpan Pengaturan
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <script>
+    let dataTable;
+
+    function showCard(cardId) {
+      const mainContent = document.getElementById('mainContent');
+      mainContent.querySelectorAll('.stats-grid, .card').forEach(el => {
+        el.style.display = 'none';
+      });
+
+      if (cardId === 'dashboard') {
+        mainContent.querySelector('.stats-grid').style.display = 'grid';
+        document.getElementById('dataTable').style.display = 'block';
+        document.getElementById('page-title').textContent = 'Dashboard';
+      } else if (cardId === 'data') {
+        document.getElementById('dataTable').style.display = 'block';
+        document.getElementById('page-title').textContent = 'Data Pendaftar';
+      } else if (cardId === 'konfigurasi') {
+        document.getElementById('konfigurasiCard').style.display = 'block';
+        document.getElementById('page-title').textContent = 'Konfigurasi';
+      }
+    }
+
+    function loadKonfigurasi() {
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            document.getElementById('logoUrl').value = response.data.logoUrl || '';
+            document.getElementById('judulSidebar').value = response.data.judulSidebar || '';
+            document.getElementById('appName').value = response.data.appName || '';
+            document.getElementById('teksHero').value = response.data.teksHero || '';
+            document.getElementById('heroBaris1').value = response.data.heroBaris1 || '';
+            document.getElementById('heroBaris2').value = response.data.heroBaris2 || '';
+            document.getElementById('heroSubteks').value = response.data.heroSubteks || '';
+            document.getElementById('heroLogoUrl').value = response.data.heroLogoUrl || '';
+            document.getElementById('footerJudul').value = response.data.footerJudul || '';
+            document.getElementById('footerHakCipta').value = response.data.footerHakCipta || '';
+            document.getElementById('footerEmail').value = response.data.footerEmail || '';
+            document.getElementById('footerTelepon').value = response.data.footerTelepon || '';
+            document.getElementById('pendaftaranStatus').value = response.data.pendaftaranStatus || 'ditutup';
+          } else {
+            Swal.fire('Gagal Memuat', response.message, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          Swal.fire('Error Server', 'Gagal menghubungi server: ' + error.message, 'error');
+        })
+        .getKonfigurasiAplikasi();
+    }
+
+    async function simpanKonfigurasiAplikasi() {
+      const configData = {
+        logoUrl: document.getElementById('logoUrl').value,
+        judulSidebar: document.getElementById('judulSidebar').value,
+        appName: document.getElementById('appName').value,
+        teksHero: document.getElementById('teksHero').value,
+        heroBaris1: document.getElementById('heroBaris1').value,
+        heroBaris2: document.getElementById('heroBaris2').value,
+        heroSubteks: document.getElementById('heroSubteks').value,
+        heroLogoUrl: document.getElementById('heroLogoUrl').value,
+        footerJudul: document.getElementById('footerJudul').value,
+        footerHakCipta: document.getElementById('footerHakCipta').value,
+        footerEmail: document.getElementById('footerEmail').value,
+        footerTelepon: document.getElementById('footerTelepon').value,
+        pendaftaranStatus: document.getElementById('pendaftaranStatus').value
+      };
+
+      const logoFile = document.getElementById('logoUpload').files[0];
+      if (logoFile) {
+        try {
+          configData.logoBaruBase64 = await fileToBase64(logoFile);
+        } catch (error) {
+          Swal.fire('Gagal', 'Gagal membaca file logo: ' + error.message, 'error');
+          return;
+        }
+      }
+
+      const heroLogoFile = document.getElementById('heroLogoUpload').files[0];
+      if (heroLogoFile) {
+        try {
+          configData.heroLogoBaruBase64 = await fileToBase64(heroLogoFile);
+        } catch (error) {
+          Swal.fire('Gagal', 'Gagal membaca file logo hero: ' + error.message, 'error');
+          return;
+        }
+      }
+
+      Swal.fire({
+        title: 'Menyimpan Konfigurasi...',
+        text: 'Mohon tunggu sebentar',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            // Update DOM secara langsung
+            document.getElementById('sidebarLogo').src = configData.logoUrl;
+            document.getElementById('sidebarTitle').textContent = configData.judulSidebar;
+
+            // Tampilkan notifikasi toast
+            Swal.fire({
+              icon: 'success',
+              title: 'Berhasil Disimpan!',
+              toast: true,
+              position: 'top-end',
+              showConfirmButton: false,
+              timer: 3000,
+              timerProgressBar: true
+            });
+            
+            // Muat ulang konfigurasi untuk mendapatkan URL baru jika ada file yg diupload
+            loadKonfigurasi();
+            document.getElementById('logoUpload').value = ''; // Kosongkan input file
+            document.getElementById('heroLogoUpload').value = ''; // Kosongkan input file
+
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Gagal!',
+              text: response.message,
+              confirmButtonColor: '#ef4444'
+            });
+          }
+        })
+        .withFailureHandler(function(error) {
+            Swal.fire('Error Server', 'Gagal menghubungi server: ' + error.message, 'error');
+        })
+        .simpanKonfigurasiAplikasi(configData);
+    }
+    
+    // Toggle Sidebar
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const mainContent = document.getElementById('mainContent');
+      const overlay = document.getElementById('overlay');
+
+      if (window.innerWidth <= 1024) {
+        // Mobile behavior: slide out from side
+        sidebar.classList.toggle('mobile-visible');
+        overlay.classList.toggle('active');
+      } else {
+        // Desktop behavior: collapse/expand
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('collapsed');
+      }
+    }
+    
+    // Load Data
+    $(document).ready(function() {
+      loadStatistik();
+      loadDataPendaftar();
+      loadKonfigurasi(); // Preload configuration data
+    });
+    
+    // Load Statistik
+    function loadStatistik() {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            $('#totalPendaftar').text(result.data.total);
+            $('#totalDiterima').text(result.data.diterima);
+            $('#totalPending').text(result.data.pending);
+            $('#totalTidakDiterima').text(result.data.tidakDiterima);
+            $('#totalPerbaikan').text(result.data.perbaikan);
+          }
+        })
+        .getStatistik();
+    }
+    
+    // Load Data Pendaftar
+    function loadDataPendaftar() {
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            let html = '';
+            
+            if (result.data.length === 0) {
+              html = '<tr><td colspan="10" style="text-align:center;padding:40px;color:#64748b;">Belum ada data pendaftar</td></tr>';
+            } else {
+              result.data.forEach(function(item, index) {
+                let badgeClass = '';
+                if (item.status === 'Diterima') {
+                  badgeClass = 'badge-success';
+                } else if (item.status === 'Pending') {
+                  badgeClass = 'badge-warning';
+                } else if (item.status === 'Perbaikan') {
+                  badgeClass = 'badge-info';
+                } else {
+                  badgeClass = 'badge-danger';
+                }
+                
+                const catatanDisplay = item.catatanAdmin 
+                  ? `<span title="${item.catatanAdmin}">${item.catatanAdmin.substring(0, 20)}...</span>` 
+                  : '<i>Tidak ada</i>';
+
+                html += `
+                  <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${item.kodePendaftaran}</strong></td>
+                    <td>${item.nama}</td>
+                    <td>${item.nisn}</td>
+                    <td>${item.asalSekolah}</td>
+                    <td>${item.nomorHP}</td>
+                    <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                    <td>${item.tanggalDaftar}</td>
+                    <td>${catatanDisplay}</td>
+                    <td>
+                      <div class="btn-group">
+                        <button class="btn-icon" onclick='lihatDetail(${JSON.stringify(item)})' title="Detail">
+                          <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ubahStatus('${item.kodePendaftaran}', '${item.status}')" title="Ubah Status">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ubahCatatan('${item.kodePendaftaran}', '${item.catatanAdmin || ''}')" title="Catatan">
+                          <i class="fas fa-sticky-note"></i>
+                        </button>
+                        <button class="btn-icon danger" onclick="hapusData('${item.kodePendaftaran}')" title="Hapus">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              });
+            }
+            
+            if (dataTable) {
+              dataTable.destroy();
+            }
+            
+            $('#bodyTable').html(html);
+            
+            dataTable = $('#tablePendaftar').DataTable({
+              responsive: true,
+              lengthChange: true,
+              autoWidth: false,
+              pageLength: 10,
+              order: [[0, 'asc']],
+              language: {
+                search: "Cari:",
+                lengthMenu: "Tampilkan _MENU_ data",
+                info: "Menampilkan _START_ - _END_ dari _TOTAL_ data",
+                infoEmpty: "Tidak ada data",
+                infoFiltered: "(disaring dari _MAX_ data)",
+                paginate: {
+                  first: "Pertama",
+                  last: "Terakhir",
+                  next: "Selanjutnya",
+                  previous: "Sebelumnya"
+                }
+              }
+            });
+          }
+        })
+        .withFailureHandler(function(error) {
+          $('#bodyTable').html('<tr><td colspan="10" style="text-align:center;padding:40px;color:#ef4444;">Error: ' + error.message + '</td></tr>');
+        })
+        .getAllPendaftar();
+    }
+    
+    // Lihat Detail
+    function lihatDetail(data) {
+      const dokumenHtml = `
+        ${data.urlIjazah ? `<a href="${data.urlIjazah}" target="_blank" style="display:inline-block;padding:8px 16px;background:linear-gradient(135deg, #8b5cf6, #a78bfa);color:white;text-decoration:none;border-radius:8px;margin:4px;font-size:13px;"><i class="fas fa-file-pdf"></i> Ijazah</a>` : ''}
+        ${data.urlKK ? `<a href="${data.urlKK}" target="_blank" style="display:inline-block;padding:8px 16px;background:linear-gradient(135deg, #8b5cf6, #a78bfa);color:white;text-decoration:none;border-radius:8px;margin:4px;font-size:13px;"><i class="fas fa-file-pdf"></i> KK</a>` : ''}
+        ${data.urlFoto ? `<a href="${data.urlFoto}" target="_blank" style="display:inline-block;padding:8px 16px;background:linear-gradient(135deg, #8b5cf6, #a78bfa);color:white;text-decoration:none;border-radius:8px;margin:4px;font-size:13px;"><i class="fas fa-image"></i> Foto</a>` : ''}
+      `;
+      
+      Swal.fire({
+        title: 'Detail Pendaftar',
+        html: `
+          <div style="text-align: left; font-size: 14px; color: #1a202c;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">Kode</td><td style="padding: 8px;">${data.kodePendaftaran}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">Nama</td><td style="padding: 8px;">${data.nama}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">NISN</td><td style="padding: 8px;">${data.nisn}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">Tanggal Lahir</td><td style="padding: 8px;">${data.tanggalLahir}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">Jenis Kelamin</td><td style="padding: 8px;">${data.jenisKelamin}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">Asal Sekolah</td><td style="padding: 8px;">${data.asalSekolah}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">Alamat</td><td style="padding: 8px;">${data.alamat}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">No HP</td><td style="padding: 8px;">${data.nomorHP}</td></tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px; font-weight: 600;">Status</td><td style="padding: 8px;"><span class="badge badge-${data.status === 'Diterima' ? 'success' : data.status === 'Pending' ? 'warning' : 'danger'}">${data.status}</span></td></tr>
+              <tr><td style="padding: 8px; font-weight: 600;">Tanggal Daftar</td><td style="padding: 8px;">${data.tanggalDaftar}</td></tr>
+            </table>
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+              <h4 style="margin-bottom: 12px; font-size: 14px; font-weight: 600;">Dokumen</h4>
+              ${dokumenHtml || '<em style="color: #718096; font-size: 13px;">Tidak ada dokumen</em>'}
+            </div>
+          </div>
+        `,
+        width: 600,
+        confirmButtonColor: '#8b5cf6',
+        confirmButtonText: 'Tutup'
+      });
+    }
+    
+    // Ubah Status
+    function ubahStatus(kode, statusSekarang) {
+      Swal.fire({
+        title: 'Ubah Status Pendaftar',
+        html: `
+          <div style="text-align: left; margin: 20px 0; color: #1a202c;">
+            <p style="margin-bottom: 8px;"><strong>Kode:</strong> ${kode}</p>
+            <p style="margin-bottom: 16px;"><strong>Status saat ini:</strong> <span class="badge badge-${statusSekarang === 'Diterima' ? 'success' : statusSekarang === 'Pending' ? 'warning' : 'danger'}">${statusSekarang}</span></p>
+            <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px;">Pilih Status Baru:</label>
+            <select id="newStatus" style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; color: #1a202c; background: white;">
+              <option value="Pending" ${statusSekarang === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Diterima" ${statusSekarang === 'Diterima' ? 'selected' : ''}>Diterima</option>
+              <option value="Tidak Diterima" ${statusSekarang === 'Tidak Diterima' ? 'selected' : ''}>Tidak Diterima</option>
+              <option value="Perbaikan" ${statusSekarang === 'Perbaikan' ? 'selected' : ''}>Perbaikan</option>
+            </select>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Update Status',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#8b5cf6',
+        cancelButtonColor: '#718096',
+        preConfirm: () => {
+          return document.getElementById('newStatus').value;
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const newStatus = result.value;
+          
+          Swal.fire({
+            title: 'Memproses...',
+            text: 'Mohon tunggu sebentar',
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            }
+          });
+          
+          google.script.run
+            .withSuccessHandler(function(response) {
+              if (response.success) {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Berhasil!',
+                  text: response.message,
+                  confirmButtonColor: '#10b981'
+                });
+                refreshData();
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Gagal!',
+                  text: response.message,
+                  confirmButtonColor: '#ef4444'
+                });
+              }
+            })
+            .updateStatus(kode, newStatus);
+        }
+      });
+    }
+
+    // Ubah Catatan (NEW)
+    function ubahCatatan(kode, catatanSekarang) {
+      Swal.fire({
+        title: 'Edit Catatan Admin',
+        input: 'textarea',
+        inputValue: catatanSekarang,
+        inputPlaceholder: 'Masukkan catatan untuk pendaftar...',
+        showCancelButton: true,
+        confirmButtonText: 'Simpan Catatan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#8b5cf6',
+        cancelButtonColor: '#718096'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const catatanBaru = result.value;
+          Swal.fire({
+            title: 'Menyimpan...',
+            text: 'Mohon tunggu sebentar',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+          });
+          google.script.run
+            .withSuccessHandler(function(response) {
+              if (response.success) {
+                Swal.fire('Berhasil!', response.message, 'success');
+                refreshData();
+              } else {
+                Swal.fire('Gagal!', response.message, 'error');
+              }
+            })
+            .updateCatatan(kode, catatanBaru);
+        }
+      });
+    }
+    
+    // Hapus Data
+    function hapusData(kode) {
+      Swal.fire({
+        title: 'Konfirmasi Hapus',
+        html: `Apakah Anda yakin ingin menghapus data pendaftar dengan kode <strong>${kode}</strong>?<br><br><em style="color: #ef4444; font-size: 13px;">Tindakan ini tidak dapat dibatalkan.</em>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#718096'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Menghapus...',
+            text: 'Mohon tunggu sebentar',
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            }
+          });
+          
+          google.script.run
+            .withSuccessHandler(function(response) {
+              if (response.success) {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Berhasil!',
+                  text: response.message,
+                  confirmButtonColor: '#10b981'
+                });
+                refreshData();
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Gagal!',
+                  text: response.message,
+                  confirmButtonColor: '#ef4444'
+                });
+              }
+            })
+            .deletePendaftar(kode);
+        }
+      });
+    }
+    
+    // Refresh Data
+    function refreshData() {
+      loadStatistik();
+      loadDataPendaftar();
+      
+      Swal.fire({
+        icon: 'success',
+        title: 'Data Diperbarui',
+        text: 'Semua data telah dimuat ulang',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true
+      });
+    }
+    
+    // Logout
+    function logout() {
+      Swal.fire({
+        title: 'Konfirmasi Logout',
+        text: 'Apakah Anda yakin ingin keluar dari dashboard?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Keluar',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#718096'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const sessionId = userSessionId;
+          google.script.run
+            .withSuccessHandler(function() {
+              userSessionId = null;
+              window.top.location.replace(scriptUrl); // Arahkan ke halaman landing dengan URL bersih
+            })
+            .logout(sessionId);
+        }
+      });
+    }
+    
+    // Active Link Handler
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (href.startsWith('#')) {
+          e.preventDefault();
+          const cardId = href.substring(1);
+          showCard(cardId);
+          
+          document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+          this.classList.add('active');
+        }
+      });
+    });
+
+
+    
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(e) {
+      const sidebar = document.getElementById('sidebar');
+      const menuToggle = document.querySelector('.menu-toggle');
+      
+      if (window.innerWidth <= 1024) {
+        if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+          sidebar.classList.remove('mobile-visible');
+          document.getElementById('overlay').classList.remove('active');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

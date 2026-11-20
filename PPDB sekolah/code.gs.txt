@@ -1,0 +1,779 @@
+
+// ========================================
+// KONFIGURASI GLOBAL
+// ========================================
+const CONFIG = {
+  SPREADSHEET_ID: 'wajib di ganti', // Ganti dengan ID spreadsheet Anda
+  SHEET_PENDAFTAR: 'Pendaftar',
+  SHEET_ADMIN: 'Admin',
+  SHEET_KONFIGURASI: 'Konfigurasi', // Tambahkan sheet konfigurasi
+  FOLDER_DRIVE_ID: 'wajib di ganti', // Ganti dengan ID folder Drive untuk upload
+  KODE_PREFIX: 'PPDB2025-'
+};
+
+// ========================================
+// ROUTING UTAMA
+// ========================================
+function doGet(e) {
+  const page = e.parameter.page || 'index';
+  const sessionId = e.parameter.sessionId;
+  let template;
+  
+  // Ambil data konfigurasi
+  const konfigurasi = getKonfigurasiAplikasi().data;
+
+  // Validasi sesi untuk halaman admin
+  if (page === 'admin') {
+    const session = getUserSession(sessionId);
+    if (!session.success || session.data.role !== 'Admin') {
+      // Redirect ke halaman login jika sesi tidak valid
+      const loginUrl = getScriptUrl() + '?page=login';
+      const output = `
+        <script>
+          window.top.location.href = "${loginUrl}";
+        </script>
+        <p>Mengalihkan ke halaman login...</p>
+      `;
+      return HtmlService.createHtmlOutput(output)
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    }
+    template = HtmlService.createTemplateFromFile('Admin');
+    template.user = session.data;
+    template.scriptUrl = getScriptUrl(); // Pass script URL to template
+  } else {
+    switch (page) {
+      case 'index':
+        template = HtmlService.createTemplateFromFile('Index');
+        break;
+      default:
+        template = HtmlService.createTemplateFromFile('Index');
+        break;
+    }
+  }
+  
+  // Teruskan data konfigurasi ke semua template
+  template.konfigurasi = konfigurasi;
+
+  return template.evaluate()
+    .setTitle('Aplikasi PPDB Sekolah')
+    .addMetaTag("viewport", "width=device-width, initial-scale=1.0")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .setFaviconUrl('https://cdn-icons-png.flaticon.com/512/2920/2920224.png');
+}
+
+function getScriptUrl() {
+  return ScriptApp.getService().getUrl();
+}
+
+// ========================================
+// FUNGSI UNTUK MENGAMBIL DAN MENYIMPAN KONFIGURASI
+// ========================================
+function getKonfigurasiAplikasi() {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_KONFIGURASI);
+    if (!sheet) {
+      return {
+        success: true,
+        data: {
+          logoUrl: 'https://cdn-icons-png.flaticon.com/512/2920/2920224.png',
+          judulSidebar: 'PPDB 2025',
+          appName: 'PPDB 2025',
+          pendaftaranStatus: 'dibuka',
+          teksHero: 'Pendaftaran Tahun Ajaran 2025/2026',
+          heroBaris1: 'Wujudkan Impian',
+          heroBaris2: 'Pendidikan Terbaik',
+          heroSubteks: 'Bergabunglah dengan sekolah unggulan dan raih masa depan cerah bersama kami. Proses pendaftaran mudah, cepat, dan transparan.',
+          heroLogoUrl: 'https://via.placeholder.com/150',
+          footerJudul: 'PPDB Sekolah 2025',
+          footerHakCipta: '&copy; 2025 PPDB Sekolah. All Rights Reserved.',
+          footerEmail: 'info@sekolah.com',
+          footerTelepon: '(021) 12345678'
+        }
+      };
+    }
+    const data = sheet.getRange(2, 1, 1, 13).getValues()[0];
+    return {
+      success: true,
+      data: {
+        logoUrl: data[0] || 'https://cdn-icons-png.flaticon.com/512/2920/2920224.png',
+        judulSidebar: data[1] || 'PPDB 2025',
+        appName: data[2] || 'PPDB 2025',
+        pendaftaranStatus: data[3] || 'dibuka',
+        teksHero: data[4] || 'Pendaftaran Tahun Ajaran 2025/2026',
+        heroBaris1: data[5] || 'Wujudkan Impian',
+        heroBaris2: data[6] || 'Pendidikan Terbaik',
+        heroSubteks: data[7] || 'Bergabunglah dengan sekolah unggulan dan raih masa depan cerah bersama kami. Proses pendaftaran mudah, cepat, dan transparan.',
+        heroLogoUrl: data[8] || 'https://via.placeholder.com/150',
+        footerJudul: data[9] || 'PPDB Sekolah 2025',
+        footerHakCipta: data[10] || '&copy; 2025 PPDB Sekolah. All Rights Reserved.',
+        footerEmail: data[11] || 'info@sekolah.com',
+        footerTelepon: data[12] || '(021) 12345678'
+      }
+    };
+  } catch (error) {
+    Logger.log('Error di getKonfigurasiAplikasi: ' + error.toString());
+    return {
+      success: false,
+      message: 'Gagal mengambil konfigurasi: ' + error.toString()
+    };
+  }
+}
+
+function simpanKonfigurasiAplikasi(data) {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_KONFIGURASI);
+
+    let logoUrl = data.logoUrl;
+    if (data.logoBaruBase64) {
+      const fileName = 'logo_app_' + new Date().getTime();
+      logoUrl = uploadFileToDrive(data.logoBaruBase64, fileName, 'image/png');
+    }
+
+    let heroLogoUrl = data.heroLogoUrl;
+    if (data.heroLogoBaruBase64) {
+      const fileName = 'hero_logo_' + new Date().getTime();
+      heroLogoUrl = uploadFileToDrive(data.heroLogoBaruBase64, fileName, 'image/png');
+    }
+
+    sheet.getRange(2, 1).setValue(logoUrl);
+    sheet.getRange(2, 2).setValue(data.judulSidebar);
+    sheet.getRange(2, 3).setValue(data.appName);
+    sheet.getRange(2, 4).setValue(data.pendaftaranStatus);
+    sheet.getRange(2, 5).setValue(data.teksHero);
+    sheet.getRange(2, 6).setValue(data.heroBaris1);
+    sheet.getRange(2, 7).setValue(data.heroBaris2);
+    sheet.getRange(2, 8).setValue(data.heroSubteks);
+    sheet.getRange(2, 9).setValue(heroLogoUrl);
+    sheet.getRange(2, 10).setValue(data.footerJudul);
+    sheet.getRange(2, 11).setValue(data.footerHakCipta);
+    sheet.getRange(2, 12).setValue(data.footerEmail);
+    sheet.getRange(2, 13).setValue(data.footerTelepon);
+    
+    return {
+      success: true,
+      message: 'Konfigurasi berhasil disimpan!'
+    };
+  } catch (error) {
+    Logger.log('Error di simpanKonfigurasiAplikasi: ' + error.toString());
+    return {
+      success: false,
+      message: 'Gagal menyimpan konfigurasi: ' + error.toString()
+    };
+  }
+}
+
+
+// ========================================
+// INISIALISASI SHEETS
+// ========================================
+function initializeSheets() {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  
+  // Buat sheet Pendaftar jika belum ada atau kosong
+  let sheetPendaftar = ss.getSheetByName(CONFIG.SHEET_PENDAFTAR);
+  if (!sheetPendaftar) {
+    sheetPendaftar = ss.insertSheet(CONFIG.SHEET_PENDAFTAR);
+  }
+  if (sheetPendaftar.getLastRow() === 0) { // Jika sheet kosong, tambahkan header
+    sheetPendaftar.appendRow([
+      'Kode Pendaftaran', 'Nama Lengkap', 'NISN', 'Tanggal Lahir', 
+      'Jenis Kelamin', 'Asal Sekolah', 'Alamat', 'Nomor HP', 
+      'URL Ijazah', 'URL KK', 'URL Foto', 'Status', 'Tanggal Daftar', 'Catatan Admin'
+    ]);
+    sheetPendaftar.getRange(1, 1, 1, 14).setBackground('#1E88E5').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+  
+  // Buat sheet Admin jika belum ada atau kosong
+  let sheetAdmin = ss.getSheetByName(CONFIG.SHEET_ADMIN);
+  if (!sheetAdmin) {
+    sheetAdmin = ss.insertSheet(CONFIG.SHEET_ADMIN);
+  }
+  if (sheetAdmin.getLastRow() === 0) { // Jika sheet kosong, tambahkan header dan data default
+    sheetAdmin.appendRow(['Email', 'Password', 'Role']);
+    sheetAdmin.appendRow(['admin@sekolah.com', 'admin123', 'Admin']);
+    sheetAdmin.getRange(1, 1, 1, 3).setBackground('#1E88E5').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+
+  // Buat sheet Konfigurasi jika belum ada atau kosong
+  let sheetKonfigurasi = ss.getSheetByName(CONFIG.SHEET_KONFIGURASI);
+  if (!sheetKonfigurasi) {
+    sheetKonfigurasi = ss.insertSheet(CONFIG.SHEET_KONFIGURASI);
+  }
+  if (sheetKonfigurasi.getLastRow() === 0) { // Jika sheet kosong, tambahkan header dan data default
+    sheetKonfigurasi.appendRow(['Logo URL', 'Judul Sidebar', 'Nama Aplikasi', 'Status Pendaftaran', 'Teks Hero', 'Hero Baris 1', 'Hero Baris 2', 'Hero Subteks', 'Hero Logo URL', 'Footer Judul', 'Footer Hak Cipta', 'Footer Email', 'Footer Telepon']);
+    sheetKonfigurasi.appendRow(['https://cdn-icons-png.flaticon.com/512/2920/2920224.png', 'PPDB 2025', 'PPDB 2025', 'dibuka', 'Pendaftaran Tahun Ajaran 2025/2026', 'Wujudkan Impian', 'Pendidikan Terbaik', 'Bergabunglah dengan sekolah unggulan dan raih masa depan cerah bersama kami. Proses pendaftaran mudah, cepat, dan transparan.', 'https://via.placeholder.com/150', 'PPDB Sekolah 2025', '&copy; 2025 PPDB Sekolah. All Rights Reserved.', 'info@sekolah.com', '(021) 12345678']);
+    sheetKonfigurasi.getRange(1, 1, 1, 13).setBackground('#1E88E5').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+  
+  return { pendaftar: sheetPendaftar, admin: sheetAdmin, konfigurasi: sheetKonfigurasi };
+}
+
+// ========================================
+// GENERATE KODE PENDAFTARAN
+// ========================================
+function generateKodePendaftaran() {
+  const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+  let existingCodes = [];
+  if (sheet.getLastRow() >= 2) {
+    existingCodes = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues().flat();
+  }
+  
+  let newCode;
+  let isUnique = false;
+  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const codeLength = 8;
+
+  do {
+    let randomPart = '';
+    for (let i = 0; i < codeLength; i++) {
+      randomPart += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    newCode = CONFIG.KODE_PREFIX + randomPart;
+    
+    // Periksa apakah kode sudah ada
+    if (existingCodes.indexOf(newCode) === -1) {
+      isUnique = true;
+    }
+  } while (!isUnique);
+  
+  return newCode;
+}
+
+// ========================================
+// UPLOAD FILE KE GOOGLE DRIVE
+// ========================================
+function uploadFileToDrive(fileData, fileName, mimeType) {
+  let folder;
+  try {
+    // Pastikan FOLDER_DRIVE_ID valid dan folder dapat diakses
+    folder = DriveApp.getFolderById(CONFIG.FOLDER_DRIVE_ID);
+  } catch (e) {
+    Logger.log(`Error mengakses folder Drive dengan ID: ${CONFIG.FOLDER_DRIVE_ID}. Pesan: ${e.message}`);
+    throw new Error(`Folder Drive tidak dapat diakses. Periksa kembali FOLDER_DRIVE_ID dan izin folder.`);
+  }
+
+  try {
+    const decodedData = Utilities.base64Decode(fileData.split(',')[1]);
+    const blob = Utilities.newBlob(decodedData, mimeType, fileName);
+    const file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    Logger.log(`File berhasil diupload: ${file.getName()} dengan ID: ${file.getId()}`);
+    
+    // Kembalikan URL akses langsung dengan format lh3.googleusercontent.com
+    return 'https://lh3.googleusercontent.com/d/' + file.getId();
+  } catch (error) {
+    Logger.log(`Gagal mengupload file "${fileName}". Pesan: ${error.message}`);
+    // Melempar error agar bisa ditangkap oleh fungsi pemanggil
+    throw new Error(`Gagal memproses dan mengupload file: ${fileName}.`);
+  }
+}
+
+// ========================================
+// SIMPAN DATA PENDAFTARAN
+// ========================================
+function savePendaftaran(data) {
+  try {
+    initializeSheets();
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+
+    // Validasi sisi server untuk file wajib
+    if (!data.ijazah || !data.kk || !data.foto) {
+      return {
+        success: false,
+        message: 'Semua dokumen (Ijazah, KK, Foto) wajib di-upload.'
+      };
+    }
+    
+    const kodePendaftaran = generateKodePendaftaran();
+    const tanggalDaftar = new Date().toLocaleString('id-ID');
+    
+    let urlIjazah = '', urlKK = '', urlFoto = '';
+    let uploadErrors = [];
+
+    // Upload Ijazah
+    try {
+      urlIjazah = uploadFileToDrive(data.ijazah, `ijazah_${kodePendaftaran}.pdf`, 'application/pdf');
+    } catch (e) {
+      uploadErrors.push('Ijazah');
+      Logger.log(`Gagal upload Ijazah untuk pendaftar ${data.nama}: ${e.message}`);
+    }
+    
+    // Upload KK
+    try {
+      urlKK = uploadFileToDrive(data.kk, `kk_${kodePendaftaran}.pdf`, 'application/pdf');
+    } catch (e) {
+      uploadErrors.push('Kartu Keluarga');
+      Logger.log(`Gagal upload KK untuk pendaftar ${data.nama}: ${e.message}`);
+    }
+
+    // Upload Foto
+    try {
+      urlFoto = uploadFileToDrive(data.foto, `foto_${kodePendaftaran}.jpg`, 'image/jpeg');
+    } catch (e) {
+      uploadErrors.push('Foto');
+      Logger.log(`Gagal upload Foto untuk pendaftar ${data.nama}: ${e.message}`);
+    }
+
+    // Jika ada error saat upload, kembalikan pesan kegagalan ke user
+    if (uploadErrors.length > 0) {
+      const errorMessage = `Pendaftaran gagal karena file berikut tidak dapat di-upload: ${uploadErrors.join(', ')}. Penyebab umum: ID Folder Drive salah, izin tidak memadai, atau masalah koneksi.`;
+      return {
+        success: false,
+        message: errorMessage
+      };
+    }
+    
+    // Simpan ke sheet jika semua berhasil
+    sheet.appendRow([
+      kodePendaftaran, data.nama, "'" + data.nisn, data.tanggalLahir, data.jenisKelamin,
+      data.asalSekolah, data.alamat, "'" + data.nomorHP, urlIjazah, urlKK, urlFoto,
+      'Pending', tanggalDaftar, '' // Kolom Catatan Admin
+    ]);
+    
+    return {
+      success: true,
+      kodePendaftaran: kodePendaftaran,
+      message: 'Pendaftaran berhasil! Kode pendaftaran Anda: ' + kodePendaftaran
+    };
+  } catch (error) {
+    Logger.log('Error kritis di savePendaftaran: ' + error.stack);
+    return {
+      success: false,
+      message: 'Terjadi kesalahan server yang tidak terduga: ' + error.message
+    };
+  }
+}
+
+// ========================================
+// CEK STATUS PENDAFTARAN
+// ========================================
+function cekStatus(identifier) {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    const data = sheet.getDataRange().getValues();
+    const timezone = Session.getScriptTimeZone();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === identifier || data[i][2] === identifier) {
+        
+        // Format Tanggal Lahir
+        const tanggalLahirDb = new Date(data[i][3]);
+        const tanggalLahirFormatted = Utilities.formatDate(tanggalLahirDb, timezone, 'dd/MM/yyyy');
+        
+        // Format Tanggal Daftar
+        const tanggalDaftarFormatted = data[i][12].toString().split(',')[0];
+
+        let nisn = data[i][2].toString();
+        if (nisn.startsWith("'")) {
+          nisn = nisn.substring(1);
+        }
+
+        let nomorHP = data[i][7].toString();
+        if (nomorHP.startsWith("'")) {
+          nomorHP = nomorHP.substring(1);
+        }
+
+        return {
+          success: true,
+          data: {
+            kodePendaftaran: data[i][0],
+            nama: data[i][1],
+            nisn: nisn,
+            tanggalLahir: tanggalLahirFormatted,
+            jenisKelamin: data[i][4],
+            asalSekolah: data[i][5],
+            alamat: data[i][6],
+            nomorHP: nomorHP,
+            status: data[i][11],
+            tanggalDaftar: tanggalDaftarFormatted,
+            catatanAdmin: data[i][13] || '' // Ambil catatan admin
+          }
+        };
+      }
+    }
+    
+    return {
+      success: false,
+      message: 'Data tidak ditemukan'
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+// ========================================
+// GET DATA UNTUK EDIT
+// ========================================
+function getDataForEdit(identifier) {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    const data = sheet.getDataRange().getValues();
+    const timezone = Session.getScriptTimeZone();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === identifier || data[i][2] === identifier) {
+        
+        // Format Tanggal Lahir untuk input type="date"
+        const tanggalLahirDb = new Date(data[i][3]);
+        const tanggalLahirFormatted = Utilities.formatDate(tanggalLahirDb, timezone, 'yyyy-MM-dd');
+
+        let nisn = data[i][2].toString();
+        if (nisn.startsWith("'")) {
+          nisn = nisn.substring(1);
+        }
+
+        let nomorHP = data[i][7].toString();
+        if (nomorHP.startsWith("'")) {
+          nomorHP = nomorHP.substring(1);
+        }
+
+        return {
+          success: true,
+          data: {
+            rowIndex: i + 1,
+            kodePendaftaran: data[i][0],
+            nama: data[i][1],
+            nisn: nisn,
+            tanggalLahir: tanggalLahirFormatted, // Format YYYY-MM-DD
+            jenisKelamin: data[i][4],
+            asalSekolah: data[i][5],
+            alamat: data[i][6],
+            nomorHP: nomorHP,
+            urlIjazah: data[i][8],
+            urlKK: data[i][9],
+            urlFoto: data[i][10],
+            status: data[i][11] // Tambahkan status
+          }
+        };
+      }
+    }
+    
+    return {
+      success: false,
+      message: 'Data tidak ditemukan'
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+// ========================================
+// UPDATE DATA PENDAFTARAN
+// ========================================
+function updatePendaftaran(data) {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    
+    // Upload files baru jika ada
+    const urlIjazah = data.ijazahNew ? uploadFileToDrive(data.ijazahNew, `ijazah_${data.kodePendaftaran}.pdf`, 'application/pdf') : data.urlIjazah;
+    const urlKK = data.kkNew ? uploadFileToDrive(data.kkNew, `kk_${data.kodePendaftaran}.pdf`, 'application/pdf') : data.urlKK;
+    const urlFoto = data.fotoNew ? uploadFileToDrive(data.fotoNew, `foto_${data.kodePendaftaran}.jpg`, 'image/jpeg') : data.urlFoto;
+    
+    // Update data
+    sheet.getRange(data.rowIndex, 2).setValue(data.nama);
+    sheet.getRange(data.rowIndex, 3).setValue("'" + data.nisn);
+    sheet.getRange(data.rowIndex, 4).setValue(data.tanggalLahir);
+    sheet.getRange(data.rowIndex, 5).setValue(data.jenisKelamin);
+    sheet.getRange(data.rowIndex, 6).setValue(data.asalSekolah);
+    sheet.getRange(data.rowIndex, 7).setValue(data.alamat);
+    sheet.getRange(data.rowIndex, 8).setValue("'" + data.nomorHP);
+    sheet.getRange(data.rowIndex, 9).setValue(urlIjazah);
+    sheet.getRange(data.rowIndex, 10).setValue(urlKK);
+    sheet.getRange(data.rowIndex, 11).setValue(urlFoto);
+    
+    return {
+      success: true,
+      message: 'Data berhasil diperbarui!'
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+// ========================================
+// LOGIN & SESSION MANAGEMENT (NEW)
+// ========================================
+function handleLogin(loginData) {
+  if (loginData.loginType === 'admin') {
+    return loginAdmin(loginData.email, loginData.password);
+  }
+  return { success: false, message: 'Tipe login tidak valid.' };
+}
+
+function loginAdmin(email, password) {
+  try {
+    initializeSheets();
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_ADMIN);
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === email && data[i][1].toString() === password) {
+        const adminData = {
+          email: email,
+          role: data[i][2]
+        };
+        const sessionId = createSession(adminData);
+        return {
+          success: true,
+          sessionId: sessionId,
+          data: adminData,
+          redirectPage: 'admin'
+        };
+      }
+    }
+    
+    return {
+      success: false,
+      message: 'Email atau password salah!'
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+function createSession(data) {
+  const sessionId = Utilities.getUuid();
+  const cache = CacheService.getUserCache();
+  cache.put(sessionId, JSON.stringify(data), 21600); // Sesi 6 jam
+  return sessionId;
+}
+
+function getUserSession(sessionId) {
+  try {
+    if (!sessionId) {
+      return { success: false, message: 'Session ID tidak ada.' };
+    }
+    const cache = CacheService.getUserCache();
+    const sessionData = cache.get(sessionId);
+    if (sessionData) {
+      return { success: true, data: JSON.parse(sessionData) };
+    }
+    return { success: false, message: 'Sesi tidak ditemukan atau telah berakhir.' };
+  } catch(e) {
+    return { success: false, message: 'Error: ' + e.message };
+  }
+}
+
+function logout(sessionId) {
+  try {
+    const cache = CacheService.getUserCache();
+    cache.remove(sessionId);
+    return { success: true };
+  } catch(e) {
+    return { success: false, message: 'Error: ' + e.message };
+  }
+}
+
+// ========================================
+// GET ALL PENDAFTAR (ADMIN)
+// ========================================
+function getAllPendaftar() {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    const data = sheet.getDataRange().getValues();
+    const result = [];
+    const timezone = Session.getScriptTimeZone();
+    
+    for (let i = 1; i < data.length; i++) {
+      // Format Tanggal Lahir
+      const tanggalLahirDb = new Date(data[i][3]);
+      const tanggalLahirFormatted = Utilities.formatDate(tanggalLahirDb, timezone, 'dd/MM/yyyy');
+      
+      // Format Tanggal Daftar
+      const tanggalDaftarFormatted = data[i][12].toString().split(',')[0];
+
+      let nisn = data[i][2].toString();
+      if (nisn.startsWith("'")) {
+        nisn = nisn.substring(1);
+      }
+
+      let nomorHP = data[i][7].toString();
+      if (nomorHP.startsWith("'")) {
+        nomorHP = nomorHP.substring(1);
+      }
+
+      result.push({
+        kodePendaftaran: data[i][0],
+        nama: data[i][1],
+        nisn: nisn,
+        tanggalLahir: tanggalLahirFormatted,
+        jenisKelamin: data[i][4],
+        asalSekolah: data[i][5],
+        alamat: data[i][6],
+        nomorHP: nomorHP,
+        urlIjazah: data[i][8],
+        urlKK: data[i][9],
+        urlFoto: data[i][10],
+        status: data[i][11],
+        tanggalDaftar: tanggalDaftarFormatted,
+        catatanAdmin: data[i][13] || '', // Ambil catatan admin
+        rowIndex: i + 1
+      });
+    }
+    
+    return {
+      success: true,
+      data: result
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+// ========================================
+// UPDATE STATUS PENDAFTAR (ADMIN)
+// ========================================
+function updateStatus(kodePendaftaran, newStatus) {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === kodePendaftaran) {
+        sheet.getRange(i + 1, 12).setValue(newStatus);
+        
+        // Set warna berdasarkan status
+        const cell = sheet.getRange(i + 1, 12);
+        if (newStatus === 'Diterima') {
+          cell.setBackground('#d4edda').setFontColor('#155724');
+        } else if (newStatus === 'Tidak Diterima') {
+          cell.setBackground('#f8d7da').setFontColor('#721c24');
+        } else if (newStatus === 'Perbaikan') {
+          cell.setBackground('#cce5ff').setFontColor('#004085');
+        } else {
+          cell.setBackground('#fff3cd').setFontColor('#856404');
+        }
+        
+        return {
+          success: true,
+          message: 'Status berhasil diperbarui!'
+        };
+      }
+    }
+    
+    return {
+      success: false,
+      message: 'Data tidak ditemukan'
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+// ========================================
+// UPDATE CATATAN ADMIN (NEW)
+// ========================================
+function updateCatatan(kodePendaftaran, catatan) {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === kodePendaftaran) {
+        sheet.getRange(i + 1, 14).setValue(catatan); // Kolom 14 untuk Catatan Admin
+        return {
+          success: true,
+          message: 'Catatan berhasil diperbarui!'
+        };
+      }
+    }
+    
+    return {
+      success: false,
+      message: 'Data tidak ditemukan'
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+// ========================================
+// HAPUS PENDAFTAR (ADMIN)
+// ========================================
+function deletePendaftar(kodePendaftaran) {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === kodePendaftaran) {
+        sheet.deleteRow(i + 1);
+        return {
+          success: true,
+          message: 'Data berhasil dihapus!'
+        };
+      }
+    }
+    
+    return {
+      success: false,
+      message: 'Data tidak ditemukan'
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
+
+// ========================================
+// GET STATISTIK (ADMIN)
+// ========================================
+function getStatistik() {
+  try {
+    const sheet = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.SHEET_PENDAFTAR);
+    const data = sheet.getDataRange().getValues();
+    
+    let total = data.length - 1;
+    let diterima = 0;
+    let pending = 0;
+    let tidakDiterima = 0;
+    let perbaikan = 0;
+    
+    for (let i = 1; i < data.length; i++) {
+      const status = data[i][11];
+      if (status === 'Diterima') diterima++;
+      else if (status === 'Pending') pending++;
+      else if (status === 'Tidak Diterima') tidakDiterima++;
+      else if (status === 'Perbaikan') perbaikan++;
+    }
+    
+    return {
+      success: true,
+      data: {
+        total: total,
+        diterima: diterima,
+        pending: pending,
+        tidakDiterima: tidakDiterima,
+        perbaikan: perbaikan
+      }
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Terjadi kesalahan: ' + error.toString()
+    };
+  }
+}
